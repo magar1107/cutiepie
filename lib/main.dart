@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'firebase_options.dart';
+import 'screens/calculator_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/firebase_service.dart';
@@ -17,17 +18,11 @@ Future<void> main() async {
   }
   await FirebaseService.instance.init();
 
-  final initialUser = FirebaseService.instance.getCurrentUser();
-
-  runApp(MyApp(initialRoute: initialUser == null
-      ? LoginScreen.routeName
-      : ChatScreen.routeName));
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.initialRoute});
-
-  final String initialRoute;
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +33,7 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Private Chat',
+      title: 'Calculator',
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: baseColorScheme,
@@ -63,8 +58,9 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      initialRoute: initialRoute,
+      initialRoute: CalculatorScreen.routeName,
       routes: {
+        CalculatorScreen.routeName: (_) => const CalculatorScreen(),
         LoginScreen.routeName: (_) => const LoginScreen(),
         ChatScreen.routeName: (_) => const ChatScreen(),
       },

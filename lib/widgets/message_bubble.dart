@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../models/message_model.dart';
 
@@ -15,58 +16,100 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final alignment = isMe ? Alignment.centerRight : Alignment.centerLeft;
-    final bubbleColor = isMe
-        ? const Color(0xFF8D7BFF)
-        : Theme.of(context).colorScheme.surfaceContainerHighest;
-    final textColor = isMe ? Colors.white : Colors.black87;
 
     return Align(
       alignment: alignment,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
           decoration: BoxDecoration(
-            color: bubbleColor,
+            gradient: isMe
+                ? const LinearGradient(
+                    colors: [
+                      Color(0xFF8D7BFF), // Purple
+                      Color(0xFFB794F6), // Light purple
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : LinearGradient(
+                    colors: [
+                      Colors.white,
+                      const Color(0xFFF8F9FA),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(20),
-              topRight: const Radius.circular(20),
-              bottomLeft: Radius.circular(isMe ? 20 : 6),
-              bottomRight: Radius.circular(isMe ? 6 : 20),
+              topLeft: const Radius.circular(22),
+              topRight: const Radius.circular(22),
+              bottomLeft: Radius.circular(isMe ? 22 : 8),
+              bottomRight: Radius.circular(isMe ? 8 : 22),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+                color: isMe
+                    ? const Color(0xFF8D7BFF).withOpacity(0.15)
+                    : Colors.black.withOpacity(0.08),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+                spreadRadius: 0,
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment:
-                isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              Text(
-                message.sender.toUpperCase(),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: textColor.withOpacity(0.75),
-                      letterSpacing: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+            child: Column(
+              crossAxisAlignment:
+                  isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                Text(
+                  message.sender,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isMe
+                        ? Colors.white.withOpacity(0.85)
+                        : const Color(0xFF6B7280),
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  message.text,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: isMe ? Colors.white : const Color(0xFF1F2937),
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _formatTime(DateTime.fromMillisecondsSinceEpoch(
+                          message.timestamp)),
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: isMe
+                            ? Colors.white.withOpacity(0.7)
+                            : const Color(0xFF9CA3AF),
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                message.text,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: textColor),
-              ),
-              if (isMe) ...[
-                const SizedBox(height: 4),
-                _buildReceiptIcon(),
+                    if (isMe) ...[
+                      const SizedBox(width: 6),
+                      _buildReceiptIcon(),
+                    ],
+                  ],
+                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -75,28 +118,41 @@ class MessageBubble extends StatelessWidget {
 
   Widget _buildReceiptIcon() {
     if (message.readAt != null) {
-      // ✔✔ (red for read)
-      return const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.done_all, size: 16, color: Colors.red),
-          SizedBox(width: 4),
-          Icon(Icons.done_all, size: 16, color: Colors.red),
-        ],
+      // Double blue checkmarks for read
+      return Icon(
+        Icons.done_all_rounded,
+        size: 16,
+        color: Colors.white.withOpacity(0.9),
       );
     } else if (message.deliveredAt != null) {
-      // ✔✔ (black for delivered)
-      return const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.done_all, size: 16, color: Colors.black),
-          SizedBox(width: 4),
-          Icon(Icons.done_all, size: 16, color: Colors.black),
-        ],
+      // Double grey checkmarks for delivered
+      return Icon(
+        Icons.done_all_rounded,
+        size: 16,
+        color: Colors.white.withOpacity(0.7),
       );
     } else {
-      // ✔ (black for sent)
-      return const Icon(Icons.done, size: 16, color: Colors.black);
+      // Single grey checkmark for sent
+      return Icon(
+        Icons.done_rounded,
+        size: 16,
+        color: Colors.white.withOpacity(0.7),
+      );
+    }
+  }
+
+  String _formatTime(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inMinutes < 1) {
+      return 'now';
+    } else if (difference.inHours < 1) {
+      return '${difference.inMinutes}m';
+    } else if (difference.inDays < 1) {
+      return '${difference.inHours}h';
+    } else {
+      return '${timestamp.day}/${timestamp.month}';
     }
   }
 }
